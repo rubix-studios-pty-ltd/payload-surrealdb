@@ -36,7 +36,7 @@ DATABASE_URL=surrealdb+wss://user:password@surreal.example.com/app/payload
 
 Use `surrealdb+ws://` for local development without TLS. The namespace and database must already exist in SurrealDB.
 
-```typescript
+```tsx
 // payload.config.ts
 import { buildConfig } from 'payload'
 import { surrealdbAdapter } from '@rubixstudios/payload-surrealdb'
@@ -64,7 +64,7 @@ Review generated migrations before applying them, particularly when modifying ex
 
 Outside production, the adapter applies pending migration files from `migrationDir` when Payload starts. Payload records applied migrations and skips them on subsequent starts. The `push` option defaults to `true`. Set it to `false` to disable this behaviour.
 
-```typescript
+```tsx
 db: surrealdbAdapter({
   pool: process.env.DATABASE_URL,
   push: false,
@@ -80,7 +80,7 @@ Automatic startup migrations apply existing files. Changes to collections and gl
 
 When developing locally against a hosted SurrealDB Cloud database, you can explicitly use secure WebSocket transport with root authentication.
 
-```typescript
+```tsx
 db: surrealdbAdapter({
   pool: {
     connectionString: process.env.DATABASE_URL!,
