@@ -23,7 +23,7 @@ type QueryReply = {
 }
 
 const sockets = new AsyncLocalStorage<SocketCapture>()
-const defaultMigrationTimeout = 60_000
+const defaultTimeout = 60_000
 
 function getMigrationTimeout(options: PoolConfig): number {
   const connectionString = options.connectionString
@@ -31,7 +31,7 @@ function getMigrationTimeout(options: PoolConfig): number {
     connectionString && URL.canParse(connectionString)
       ? new URL(connectionString).searchParams.get('timeout')
       : null
-  const timeout = options.timeout ?? (fromURL?.trim() ? Number(fromURL) : defaultMigrationTimeout)
+  const timeout = options.timeout ?? (fromURL?.trim() ? Number(fromURL) : defaultTimeout)
 
   if (!Number.isFinite(timeout) || timeout < 0 || timeout > 2_147_483_647) {
     throw new Error('Invalid SurrealDB migration timeout')
@@ -105,7 +105,7 @@ function query(
     }
 
     const id = randomUUID()
-    const duration = timeout ?? defaultMigrationTimeout
+    const duration = timeout ?? defaultTimeout
     const timer =
       duration > 0
         ? setTimeout(() => {
