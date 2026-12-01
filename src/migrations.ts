@@ -6,6 +6,7 @@ import { type PostgresAdapter } from '@payloadcms/db-postgres'
 import { is, type SQLWrapper, StringChunk, sql } from 'drizzle-orm'
 
 import { dropSchema } from './drop.js'
+import { assertMigration, releaseMigration, reserveMigration } from './guard.js'
 import { inlineAddedKeys, inlineKeys } from './initial.js'
 import { planRemoval, remove } from './removal.js'
 import { filePattern } from './sql/migration.js'
@@ -25,40 +26,69 @@ const surrealHistory = `
     AND table_name = 'payload_migrations';
 `.trim()
 
-const scope = new AsyncLocalStorage<Mode>()
+type MigrationState = {
+  adapter: PostgresAdapter
+  mode: Mode
+  owner?: string
+  migration?: string
+  failure?: { error: unknown; statement?: number }
+}
+
+const scope = new AsyncLocalStorage<MigrationState>()
+
+function getState(adapter: PostgresAdapter): MigrationState | undefined {
+  const state = scope.getStore()
+
+  return state?.adapter === adapter ? state : undefined
+}
 
 export function bindDatabase(adapter: PostgresAdapter): void {
   const db = adapter.drizzle
   const execute = db.execute.bind(db)
 
   db.execute = <Row extends Record<string, unknown>>(query: string | SQLWrapper) => {
-    const mode = scope.getStore()
+    const state = getState(adapter)
 
-    if (mode !== 'migrate' && mode !== 'fresh') {
+    if (state?.mode !== 'migrate' && state?.mode !== 'fresh') {
       return execute<Row>(query)
-    }
-
-    const text = getText(query)
-
-    if (!text) {
-      return execute<Row>(query)
-    }
-
-    const rewritten = inlineKeys(text)
-    const statements = split(rewritten)
-
-    if (statements.length <= 1) {
-      return execute<Row>(rewritten !== text ? sql.raw(rewritten) : query)
     }
 
     return (async () => {
-      let result: Awaited<ReturnType<typeof execute<Row>>> | undefined
+      let statement: number | undefined
 
-      for (const statement of inlineAddedKeys(statements)) {
-        result = await execute<Row>(sql.raw(statement))
+      try {
+        if (state.failure) {
+          throw state.failure.error
+        }
+
+        const text = getText(query)
+
+        if (!text) {
+          return await execute<Row>(query)
+        }
+
+        const rewritten = inlineKeys(text)
+        const statements = split(rewritten)
+
+        if (statements.length <= 1) {
+          statement = 1
+
+          return await execute<Row>(rewritten !== text ? sql.raw(rewritten) : query)
+        }
+
+        let result: Awaited<ReturnType<typeof execute<Row>>> | undefined
+
+        for (const [index, text] of inlineAddedKeys(statements).entries()) {
+          statement = index + 1
+          result = await execute<Row>(sql.raw(text))
+        }
+
+        return result
+      } catch (error) {
+        state.failure ??= { error, statement }
+
+        throw error
       }
-
-      return result
     })() as unknown as ReturnType<typeof execute<Row>>
   }
 }
@@ -90,12 +120,77 @@ export async function startupMigrate(adapter: PostgresAdapter): Promise<void> {
 }
 
 export function bindMigrations(adapter: PostgresAdapter): void {
+  const create = adapter.create.bind(adapter)
   const createMigration = adapter.createMigration.bind(adapter)
   const execute = adapter.execute.bind(adapter)
   const begin = adapter.beginTransaction.bind(adapter)
   const commit = adapter.commitTransaction.bind(adapter)
+  const migrate = adapter.migrate.bind(adapter)
+  const migrateDown = adapter.migrateDown.bind(adapter)
+  const migrateReset = adapter.migrateReset.bind(adapter)
+  const migrateFresh = adapter.migrateFresh.bind(adapter)
 
   const failures = new WeakMap<Session, unknown>()
+
+  let active = false
+
+  const runGuarded = async <Result>(
+    mode: Mode,
+    run: (state: MigrationState) => Promise<Result>
+  ): Promise<Result> => {
+    if (active) {
+      throw new Error('A SurrealDB migration is already running on this adapter')
+    }
+
+    active = true
+
+    const state: MigrationState = {
+      adapter,
+      mode,
+    }
+
+    try {
+      await assertMigration(adapter)
+
+      const result = await scope.run(state, () => {
+        return run(state)
+      })
+
+      if (state.failure) {
+        throw state.failure.error
+      }
+
+      if (state.owner) {
+        await releaseMigration(adapter, state.owner)
+      }
+
+      return result
+    } catch (error) {
+      if (state.owner) {
+        const statement = state.failure?.statement
+        const position = statement === undefined ? '' : ` at SQL statement ${statement} of a batch`
+        const migration = state.migration ? ` (${state.migration})` : ''
+
+        adapter.payload.logger.error({
+          msg: `SurrealDB ${mode}${migration} failed${position}. Inspect the migration guard, schema and history before retrying.`,
+        })
+      }
+
+      throw error
+    } finally {
+      active = false
+    }
+  }
+
+  adapter.create = (options) => {
+    const state = getState(adapter)
+
+    if (state?.failure && options.collection === 'payload-migrations') {
+      return Promise.reject(state.failure.error)
+    }
+
+    return create(options)
+  }
 
   adapter.createMigration = async (options) => {
     const directory = adapter.migrationDir
@@ -133,14 +228,78 @@ export function bindMigrations(adapter: PostgresAdapter): void {
     }
   }
 
-  adapter.migrate = inMigration(adapter.migrate.bind(adapter))
-  adapter.migrateDown = inMigration(adapter.migrateDown.bind(adapter), 'down')
-  adapter.migrateReset = inMigration(adapter.migrateReset.bind(adapter), 'down')
-  adapter.migrateFresh = inMigration(adapter.migrateFresh.bind(adapter), 'fresh')
-  adapter.migrateRefresh = () => refreshMigrations(adapter)
+  adapter.migrate = (options) => {
+    return runGuarded('migrate', async (state) => {
+      const migrations =
+        options?.migrations ?? (await readMigrationFiles({ payload: adapter.payload }))
+
+      if (!migrations.length) {
+        return migrate({ ...options, migrations })
+      }
+
+      if (migrations.some(({ up }) => typeof up !== 'function')) {
+        throw new Error('SurrealDB requires valid forward migration functions')
+      }
+
+      const history = await migrationHistory(adapter)
+
+      return migrate({
+        ...options,
+        migrations: migrations.map((migration) => {
+          return {
+            ...migration,
+            async up(args) {
+              state.migration = migration.name
+
+              if (!state.owner) {
+                state.owner = await reserveMigration(adapter, 'migrate')
+
+                if ((await migrationHistory(adapter)) !== history) {
+                  await releaseMigration(adapter, state.owner)
+                  state.owner = undefined
+
+                  throw new Error(
+                    'Migration history changed during planning; retry the migration command'
+                  )
+                }
+              }
+
+              await migration.up(args)
+
+              if (state.failure) {
+                throw state.failure.error
+              }
+            },
+          }
+        }),
+      })
+    })
+  }
+
+  adapter.migrateDown = (...args) => {
+    return runGuarded('down', () => {
+      return migrateDown(...args)
+    })
+  }
+
+  adapter.migrateReset = (...args) => {
+    return runGuarded('down', () => {
+      return migrateReset(...args)
+    })
+  }
+
+  adapter.migrateFresh = (...args) => {
+    return runGuarded('fresh', () => {
+      return migrateFresh(...args)
+    })
+  }
+
+  adapter.migrateRefresh = () => {
+    return refreshMigrations(adapter)
+  }
 
   adapter.beginTransaction = async (...args) => {
-    const mode = scope.getStore()
+    const mode = getState(adapter)?.mode
 
     if (mode === 'migrate' || mode === 'fresh') {
       return null
@@ -157,7 +316,7 @@ export function bindMigrations(adapter: PostgresAdapter): void {
   }
 
   adapter.commitTransaction = async (incoming) => {
-    if (!scope.getStore()) {
+    if (!getState(adapter)) {
       return commit(incoming)
     }
 
@@ -165,7 +324,14 @@ export function bindMigrations(adapter: PostgresAdapter): void {
     const session = adapter.sessions[id]
 
     if (session && failures.has(session)) {
-      await adapter.rollbackTransaction(id)
+      try {
+        await adapter.rollbackTransaction(id)
+      } catch (error) {
+        adapter.payload.logger.error({
+          err: error,
+          msg: 'SurrealDB migration rollback failed; verify the database state.',
+        })
+      }
 
       throw failures.get(session)
     }
@@ -174,28 +340,49 @@ export function bindMigrations(adapter: PostgresAdapter): void {
   }
 
   adapter.dropDatabase = async () => {
-    if (scope.getStore() === 'fresh') {
+    const state = getState(adapter)
+
+    if (state?.mode === 'fresh') {
       const migrations = await readMigrationFiles({ payload: adapter.payload })
 
       if (!migrations.length || migrations.some(({ up }) => typeof up !== 'function')) {
         throw new Error('migrate:fresh requires valid migration files to rebuild the schema')
       }
+
+      state.owner = await reserveMigration(adapter, 'fresh')
+
+      await dropSchema(adapter)
+      await reserveMigration(adapter, 'fresh', state.owner)
+
+      return
     }
 
+    await assertMigration(adapter)
     await dropSchema(adapter)
   }
 }
 
-function inMigration<Args extends unknown[], Result>(
-  run: (...args: Args) => Result,
-  mode: Mode = 'migrate'
-): (...args: Args) => Result {
-  return (...args) => scope.run(mode, () => run(...args))
+async function migrationHistory(adapter: PostgresAdapter): Promise<string> {
+  const history = await adapter.execute({ drizzle: adapter.drizzle, raw: postgresHistory })
+
+  if (!history.rows[0]?.exists) {
+    return 'missing'
+  }
+
+  const { rows } = await adapter.drizzle.execute<{ name: string; batch: number }>(sql`
+    SELECT "name", "batch" FROM "payload_migrations"
+  `)
+
+  const entries = rows.map(({ name, batch }) => JSON.stringify([name, Number(batch)]))
+
+  return JSON.stringify(entries.sort())
 }
 
 async function refreshMigrations(
   adapter: PostgresAdapter
 ): ReturnType<PostgresAdapter['migrateRefresh']> {
+  await assertMigration(adapter)
+
   const { payload } = adapter
   const { existingMigrations } = await getMigrations({ payload })
 
@@ -256,21 +443,27 @@ function bindRollbackSQL(session: Session, failures: WeakMap<Session, unknown>):
   const execute = db.execute.bind(db)
 
   db.execute = <Row extends Record<string, unknown>>(query: string | SQLWrapper) => {
-    const text = getText(query)
-    const removal = text && planRemoval(text)
+    return (async () => {
+      try {
+        const text = getText(query)
 
-    if (removal) {
-      const result = remove(removal, (query) => execute<Row>(query)).catch((error: unknown) => {
-        failures.set(session, error)
+        const removal = text && planRemoval(text)
+
+        if (removal) {
+          return await remove(removal, (query) => execute<Row>(query))
+        }
+
+        const rewritten = text && inlineKeys(text)
+
+        return await execute<Row>(rewritten && rewritten !== text ? sql.raw(rewritten) : query)
+      } catch (error) {
+        if (!failures.has(session)) {
+          failures.set(session, error)
+        }
+
         throw error
-      })
-
-      return result as unknown as ReturnType<typeof execute<Row>>
-    }
-
-    const rewritten = text && inlineKeys(text)
-
-    return execute<Row>(rewritten && rewritten !== text ? sql.raw(rewritten) : query)
+      }
+    })() as unknown as ReturnType<typeof execute<Row>>
   }
 }
 

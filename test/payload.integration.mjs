@@ -440,6 +440,37 @@ test('Payload connects, migrates, reads, writes and removes a collection on Surr
     assert.equal(Object.hasOwn(tables, 'forward_probe'), true)
     assert.equal(Object.hasOwn(tables, 'unreached_probe'), false)
     assert.equal(await count(payload, 'payload-migrations'), 2)
+
+    const { rows: guards } = await payload.db.drizzle.execute(sql`
+  SELECT "id", "operation"
+  FROM "payload_migration_guard"
+`)
+
+    assert.equal(guards.length, 1)
+    assert.equal(Number(guards[0].id), 1)
+    assert.equal(guards[0].operation, 'migrate')
+
+    await assert.rejects(payload.db.migrateDown(), /migration is active or incomplete/)
+
+    await payload.db.drizzle.execute(sql`
+  DROP TABLE "forward_probe"
+`)
+
+    const recovered = await query(`USE NS ${namespace} DB cms; INFO FOR DB;`)
+
+    assert.equal(Object.hasOwn(recovered.tables, 'forward_probe'), false)
+    assert.equal(await count(payload, 'payload-migrations'), 2)
+
+    await payload.db.drizzle.execute(sql`
+  DELETE FROM "payload_migration_guard"
+  WHERE "id" = 1
+`)
+
+    const { rows: remaining } = await payload.db.drizzle.execute(sql`
+  SELECT "id" FROM "payload_migration_guard"
+`)
+
+    assert.equal(remaining.length, 0)
   })
 
   await t.test('generated down migration removes tags and preserves posts', async () => {
