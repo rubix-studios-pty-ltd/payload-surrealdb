@@ -109,16 +109,34 @@ The namespace and database must already exist. With push: false, migrations must
 
 ### Destructive migrations
 
-Generated collection removals use the same WebSocket transaction as the rest of the migration and its history entry. When two new tables reference each other and need indexes on their foreign-key fields, put the foreign keys and indexes in separate migrations. Changes that add a foreign key and an index to an existing table may also need separate migrations.
+Collection removals during rollback use the same WebSocket transaction as the migration and its history update. When adding foreign keys and indexes to new or existing tables, separate migrations may be required.
 
-`payload migrate:fresh` clears the schema after loading the migration files, then applies the migrations in order. Forward migrations execute statements individually for SurrealDB schema compatibility. If a statement fails, earlier statements may already be applied and the failed migration will have no history entry. Inspect the schema before retrying.
+`payload migrate:fresh` validates the migration files before clearing the schema and reapplying them in order. Forward migrations run outside a transaction for SurrealDB schema compatibility, so earlier statements may remain committed if a migration fails.
+
+### Migration recovery
+
+The adapter uses the internal `payload_surrealdb_migration_guard` table to detect incomplete forward migrations. A guard record is created before changes are applied and removed after successful completion. An active or incomplete guard blocks normal application startup and database-changing migration commands.
+
+Run migrations from a single maintenance instance, pause application writes and back up the database. During `migrate:fresh`, the guard is recreated after the schema drop. An interruption during this transition may leave the database partially rebuilt or empty without a guard record.
+
+If a migration fails, stop all application instances and inspect the schema, guard and `payload_migrations` history. Restore or repair the database before clearing the guard record:
+
+```sql
+SELECT * FROM "payload_surrealdb_migration_guard";
+
+-- Only after confirming database consistency and that no migration is running:
+DELETE FROM "payload_surrealdb_migration_guard" WHERE "id" = 1;
+```
+
+Keep the guard table reserved for the adapter. It cannot detect incomplete migrations that occurred before this version.
+
+Direct WebSocket migration queries default to a 60-second timeout. Override this with `pool.timeout` or the connection URL's `timeout` parameter in milliseconds. Set it to `0` to disable the deadline. A timeout does not confirm server-side cancellation.
 
 ## Notes
 
 - SurrealDB 4 is required. Not all PostgreSQL SQL statements and schema operations are supported.
 - Existing PostgreSQL databases require a separate data migration when moving to SurrealDB.
-- Certain schema modifications may require adjustments to generated migrations, including foreign key constraints, indexes and column renaming.
-- SurrealDB 4.0.1 may report success for `ALTER TABLE ... RENAME COLUMN` without applying the rename. Verify these changes before deployment.
+- Certain schema modifications may require adjustments to generated migrations, including foreign key constraints, indexes and column renaming. SurrealDB 4.0.1 may report a successful column rename without applying it. Verify the resulting schema.
 - Test migration rollbacks and destructive schema changes against a disposable database before using them in production.
 
 ## Validation

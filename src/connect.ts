@@ -4,6 +4,7 @@ import { type Client, Pool, type PoolConfig } from '@surrealdb/pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
 
 import { bindQueries } from './compat.js'
+import { assertGuardName, assertMigration } from './guard.js'
 import { bindDatabase, startupMigrate } from './migrations.js'
 import { bindRelations } from './relations.js'
 import { migrationPool } from './rpc.js'
@@ -14,20 +15,23 @@ export function bindConnection(adapter: PostgresAdapter, poolOptions: PoolConfig
   let pool: Pool | undefined
   let connecting: Promise<void> | undefined
   let destroying: Promise<void> | undefined
-  let failure: Error | undefined
+  let failed = false
 
   adapter.connect = ({ hotReload } = { hotReload: false }) => {
     if (destroying) {
       return Promise.reject(new Error('Cannot connect while destroying the adapter'))
     }
 
-    if (failure) {
-      return Promise.reject(failure)
-    }
+    if (!connecting) {
+      if (failed) {
+        resetInitializing()
+        failed = false
+      }
 
-    connecting ??= connect(hotReload).finally(() => {
-      connecting = undefined
-    })
+      connecting = connect(hotReload).finally(() => {
+        connecting = undefined
+      })
+    }
 
     return connecting
   }
@@ -48,15 +52,24 @@ export function bindConnection(adapter: PostgresAdapter, poolOptions: PoolConfig
       }
     })().finally(() => {
       destroying = undefined
-      failure = undefined
+      failed = false
     })
 
     return destroying
   }
 
+  function resetInitializing(): void {
+    const ready = Promise.withResolvers<void>()
+
+    adapter.initializing = ready.promise
+    adapter.resolveInitializing = ready.resolve
+    adapter.rejectInitializing = ready.reject
+  }
+
   async function connect(hotReload: boolean): Promise<void> {
     let activePool: Pool | undefined
-    let initialized = false
+    let initialized = Boolean(pool)
+    let stage = 'connection'
 
     try {
       activePool = pool ?? new Pool(migrationPool(poolOptions))
@@ -77,6 +90,8 @@ export function bindConnection(adapter: PostgresAdapter, poolOptions: PoolConfig
         pool = activePool
       }
 
+      stage = 'schema initialization'
+
       const client = activePool as unknown as PostgresAdapter['pool']
 
       const database = drizzle({
@@ -92,9 +107,19 @@ export function bindConnection(adapter: PostgresAdapter, poolOptions: PoolConfig
 
       bindDatabase(adapter)
 
+      stage = 'migration guard verification'
+
+      assertGuardName(adapter)
+
+      if (process.env.PAYLOAD_MIGRATING !== 'true') {
+        await assertMigration(adapter)
+      }
+
       adapter.resolveInitializing()
 
       initialized = true
+
+      stage = 'startup migrations'
 
       if (!hotReload && process.env.PAYLOAD_MIGRATING !== 'true') {
         if (process.env.NODE_ENV === 'production') {
@@ -106,20 +131,26 @@ export function bindConnection(adapter: PostgresAdapter, poolOptions: PoolConfig
         }
       }
     } catch (error) {
-      failure = error instanceof Error ? error : new Error(String(error))
+      const failure = error instanceof Error ? error : new Error(String(error))
 
+      failed = true
       pool = undefined
 
       Reflect.deleteProperty(adapter, 'pool')
       Reflect.deleteProperty(adapter, 'drizzle')
 
-      if (!initialized) {
-        void adapter.initializing.catch(() => undefined)
-
-        adapter.rejectInitializing()
+      if (initialized) {
+        resetInitializing()
       }
 
+      void adapter.initializing.catch(() => undefined)
+      adapter.rejectInitializing()
+
       await activePool?.end().catch(() => undefined)
+
+      adapter.payload.logger.error({
+        msg: `SurrealDB ${stage} failed. A subsequent connect call can retry initialization.`,
+      })
 
       throw failure
     }

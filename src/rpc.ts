@@ -23,6 +23,22 @@ type QueryReply = {
 }
 
 const sockets = new AsyncLocalStorage<SocketCapture>()
+const defaultMigrationTimeout = 60_000
+
+function getMigrationTimeout(options: PoolConfig): number {
+  const connectionString = options.connectionString
+  const fromURL =
+    connectionString && URL.canParse(connectionString)
+      ? new URL(connectionString).searchParams.get('timeout')
+      : null
+  const timeout = options.timeout ?? (fromURL?.trim() ? Number(fromURL) : defaultMigrationTimeout)
+
+  if (!Number.isFinite(timeout) || timeout < 0 || timeout > 2_147_483_647) {
+    throw new Error('Invalid SurrealDB migration timeout')
+  }
+
+  return timeout
+}
 
 export function migrationPool(options: PoolConfig): PoolConfig {
   const Socket = options.WebSocket ?? globalThis.WebSocket
@@ -30,6 +46,8 @@ export function migrationPool(options: PoolConfig): PoolConfig {
   if (!Socket) {
     return options
   }
+
+  const timeout = getMigrationTimeout(options)
 
   return {
     ...options,
@@ -39,7 +57,7 @@ export function migrationPool(options: PoolConfig): PoolConfig {
 
         if (capture) {
           capture.socket = this
-          capture.timeout = options.timeout
+          capture.timeout = timeout
         }
 
         super.send(data)
@@ -87,9 +105,13 @@ function query(
     }
 
     const id = randomUUID()
-    const timer = timeout
-      ? setTimeout(() => fail(new Error('SurrealDB migration query timed out')), timeout)
-      : undefined
+    const duration = timeout ?? defaultMigrationTimeout
+    const timer =
+      duration > 0
+        ? setTimeout(() => {
+            fail(new Error(`SurrealDB migration query timed out after ${duration}ms`))
+          }, duration)
+        : undefined
 
     function cleanup(): void {
       clearTimeout(timer)
