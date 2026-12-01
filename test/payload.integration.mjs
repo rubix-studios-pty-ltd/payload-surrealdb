@@ -443,7 +443,7 @@ test('Payload connects, migrates, reads, writes and removes a collection on Surr
 
     const { rows: guards } = await payload.db.drizzle.execute(sql`
   SELECT "id", "operation"
-  FROM "payload_surrealdb_migration_guard"
+  FROM "payload_migration_guard"
 `)
 
     assert.equal(guards.length, 1)
@@ -462,12 +462,12 @@ test('Payload connects, migrates, reads, writes and removes a collection on Surr
     assert.equal(await count(payload, 'payload-migrations'), 2)
 
     await payload.db.drizzle.execute(sql`
-  DELETE FROM "payload_surrealdb_migration_guard"
+  DELETE FROM "payload_migration_guard"
   WHERE "id" = 1
 `)
 
     const { rows: remaining } = await payload.db.drizzle.execute(sql`
-  SELECT "id" FROM "payload_surrealdb_migration_guard"
+  SELECT "id" FROM "payload_migration_guard"
 `)
 
     assert.equal(remaining.length, 0)

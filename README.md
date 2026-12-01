@@ -115,17 +115,17 @@ Collection removals during rollback use the same WebSocket transaction as the mi
 
 ### Migration recovery
 
-The adapter uses the internal `payload_surrealdb_migration_guard` table to detect incomplete forward migrations. A guard record is created before changes are applied and removed after successful completion. An active or incomplete guard blocks normal application startup and database-changing migration commands.
+The adapter uses the internal `payload_migration_guard` table to detect incomplete forward migrations. A guard record is created before changes are applied and removed after successful completion. An active or incomplete guard blocks normal application startup and database-changing migration commands.
 
 Run migrations from a single maintenance instance, pause application writes and back up the database. During `migrate:fresh`, the guard is recreated after the schema drop. An interruption during this transition may leave the database partially rebuilt or empty without a guard record.
 
 If a migration fails, stop all application instances and inspect the schema, guard and `payload_migrations` history. Restore or repair the database before clearing the guard record:
 
 ```sql
-SELECT * FROM "payload_surrealdb_migration_guard";
+SELECT * FROM "payload_migration_guard";
 
 -- Only after confirming database consistency and that no migration is running:
-DELETE FROM "payload_surrealdb_migration_guard" WHERE "id" = 1;
+DELETE FROM "payload_migration_guard" WHERE "id" = 1;
 ```
 
 Keep the guard table reserved for the adapter. It cannot detect incomplete migrations that occurred before this version.

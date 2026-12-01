@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { type PostgresAdapter } from '@payloadcms/db-postgres'
 import { sql } from 'drizzle-orm'
 
-const guardTable = 'payload_surrealdb_migration_guard'
+const guardTable = 'payload_migration_guard'
 
 type Operation = 'migrate' | 'fresh'
 
@@ -43,7 +43,7 @@ async function readGuard(adapter: PostgresAdapter): Promise<Guard | undefined> {
 
   const { rows } = await adapter.drizzle.execute<Guard>(sql`
     SELECT "owner", "operation", "started_at"
-    FROM "payload_surrealdb_migration_guard"
+    FROM "payload_migration_guard"
     LIMIT 1
   `)
 
@@ -70,7 +70,7 @@ export async function reserveMigration(
 
   if (!(await tableExists(adapter))) {
     await adapter.drizzle.execute(sql`
-      CREATE TABLE "payload_surrealdb_migration_guard" (
+      CREATE TABLE "payload_migration_guard" (
         "id" integer PRIMARY KEY,
         "owner" text NOT NULL,
         "operation" text NOT NULL,
@@ -80,7 +80,7 @@ export async function reserveMigration(
   }
 
   await adapter.drizzle.execute(sql`
-    INSERT INTO "payload_surrealdb_migration_guard" ("id", "owner", "operation", "started_at")
+    INSERT INTO "payload_migration_guard" ("id", "owner", "operation", "started_at")
     VALUES (1, ${owner}, ${operation}, ${new Date().toISOString()})
   `)
 
@@ -95,7 +95,7 @@ export async function releaseMigration(adapter: PostgresAdapter, owner: string):
   }
 
   const { rows } = await adapter.drizzle.execute<{ id: number }>(sql`
-    DELETE FROM "payload_surrealdb_migration_guard"
+    DELETE FROM "payload_migration_guard"
     WHERE "id" = 1 AND "owner" = ${owner}
     RETURNING "id"
   `)
