@@ -32,6 +32,10 @@ export const bindColumns: SchemaHook = ({ adapter, schema }) => {
       if (is(column, PgSerial) || is(column, PgSmallSerial)) {
         column.mapFromDriverValue = (value) => (typeof value === 'string' ? Number(value) : value)
       }
+
+      if ((is(column, PgVarchar) || is(column, PgText)) && column.name === '_uuid') {
+        column.mapToDriverValue = (value) => sql`CAST(${value} AS text)`
+      }
     }
   }
 

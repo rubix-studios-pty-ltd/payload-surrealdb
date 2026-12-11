@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { getTableColumns } from 'drizzle-orm'
+import { PgDialect, pgTable, text, varchar } from 'drizzle-orm/pg-core'
 
 import { bindQueries, rewriteDeleteLike, rewriteLikeEscape } from '../dist/compat.js'
+import { bindColumns } from '../dist/schema.js'
 
 const cleanup = `DELETE FROM "posts_rels" WHERE ("posts_rels"."parent_id" = $1 AND "posts_rels"."path" LIKE $2 ESCAPE '\\')`
 const rewrittenCleanup = `DELETE FROM "posts_rels" WHERE ("posts_rels"."parent_id" = $1 AND SUBSTRING("posts_rels"."path" FROM 1 FOR LENGTH($2)) = $2)`
@@ -108,4 +111,30 @@ test('does not change a parameter used in another expression', () => {
   const query = `DELETE FROM "posts_rels" WHERE "posts_rels"."path" LIKE $1 ESCAPE '\\' OR "posts_rels"."path" = $1`
 
   assert.throws(() => rewriteDeleteLike(query, ['sections.%']), /shared LIKE parameter/)
+})
+
+test('binds Payload row UUID columns as SQL text', () => {
+  const sessions = pgTable('users_sessions', {
+    publicID: varchar('_uuid'),
+    value: text('value'),
+  })
+
+  bindColumns({
+    adapter: { tableNameMap: new Map() },
+    schema: { tables: { users_sessions: sessions } },
+  })
+
+  const columns = getTableColumns(sessions)
+  const dialect = new PgDialect()
+
+  assert.deepEqual(
+    dialect.sqlToQuery(columns.publicID.mapToDriverValue('88dc1b74-c193-4b86-8b45-b80588e38f00')),
+    {
+      params: ['88dc1b74-c193-4b86-8b45-b80588e38f00'],
+      sql: 'CAST($1 AS text)',
+      typings: ['none'],
+    }
+  )
+
+  assert.equal(columns.value.mapToDriverValue('plain text'), 'plain text')
 })
