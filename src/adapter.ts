@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 
+import { bindJobWrites } from './compat.js'
 import { bindConnection } from './connect.js'
 import { bindLocks } from './locks.js'
 import { bindMigrations } from './migrations.js'
@@ -37,6 +38,7 @@ export function surrealdbAdapter(args: SurrealDBAdapterArgs): ReturnType<typeof 
       adapter.packageName = packageName
 
       bindConnection(adapter, pool)
+      bindJobWrites(adapter)
       bindTransactions(adapter)
       bindMigrations(adapter)
       bindLocks(adapter)

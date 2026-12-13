@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { getTableColumns } from 'drizzle-orm'
 import { PgDialect, pgTable, text, varchar } from 'drizzle-orm/pg-core'
 
-import { bindQueries, rewriteDeleteLike, rewriteLikeEscape } from '../dist/compat.js'
+import { bindJobWrites, bindQueries, rewriteDeleteLike, rewriteLikeEscape } from '../dist/compat.js'
 import { bindColumns } from '../dist/schema.js'
 
 const cleanup = `DELETE FROM "posts_rels" WHERE ("posts_rels"."parent_id" = $1 AND "posts_rels"."path" LIKE $2 ESCAPE '\\')`
@@ -111,6 +111,40 @@ test('does not change a parameter used in another expression', () => {
   const query = `DELETE FROM "posts_rels" WHERE "posts_rels"."path" LIKE $1 ESCAPE '\\' OR "posts_rels"."path" = $1`
 
   assert.throws(() => rewriteDeleteLike(query, ['sections.%']), /shared LIKE parameter/)
+})
+
+test('rewrites only the jobs table row lock during a Payload job update', async () => {
+  const values = [42]
+  const lock = (table) => `select "id" from "${table}" where "${table}"."id" = $1 for no key update`
+  const source = { text: lock('custom_jobs'), rowMode: 'array' }
+  const client = {
+    query(query, params) {
+      return { query, params }
+    },
+  }
+  const adapter = {
+    tableNameMap: new Map([['payload_jobs', 'custom_jobs']]),
+    async updateJobs() {
+      await Promise.resolve()
+
+      return [client.query(source, values), client.query(lock('articles'), values)]
+    },
+  }
+
+  bindQueries(client)
+  bindJobWrites(adapter)
+
+  const [job, other] = await adapter.updateJobs()
+
+  assert.deepEqual(job, {
+    query: {
+      ...source,
+      text: 'update "custom_jobs" set "updated_at" = CURRENT_TIMESTAMP where "id" = $1 returning "id"',
+    },
+    params: values,
+  })
+  assert.deepEqual(other, { query: lock('articles'), params: values })
+  assert.deepEqual(client.query(source, values), { query: source, params: values })
 })
 
 test('binds Payload row UUID columns as SQL text', () => {
