@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+# [2.1.0](https://github.com/rubix-studios-pty-ltd/payload-surrealdb/compare/v2.0.1...v2.1.0) (2026-12-13)
+
+### Bug Fixes
+
+* **payload:** update payload minimum version ([cf434af](https://github.com/rubix-studios-pty-ltd/payload-surrealdb/commit/cf434afc47a6bf17e92e34ca02f3cfc870097f08))
+
+### Features
+
+* **adapter:** add job writes binding for payload jobs ([fda29b7](https://github.com/rubix-studios-pty-ltd/payload-surrealdb/commit/fda29b7bba8368d9466abc00e47804828d176fad))
+
 ## [2.0.1](https://github.com/rubix-studios-pty-ltd/payload-surrealdb/compare/v2.0.0...v2.0.1) (2026-12-09)
 
 ### Bug Fixes
