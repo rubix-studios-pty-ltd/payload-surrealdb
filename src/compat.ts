@@ -1,7 +1,27 @@
-import { columnRe, deleteRe, escapeRe } from './sql/compat.js'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { type PostgresAdapter } from '@payloadcms/db-postgres'
+import toSnakeCase from 'to-snake-case'
+
+import { columnRe, deleteRe, escapeRe, jobLockRe } from './sql/compat.js'
 import { keywordEnds } from './statements.js'
 
 type Change = { start: number; end: number; replacement: string }
+
+const jobWrites = new AsyncLocalStorage<string>()
+
+export function bindJobWrites(adapter: PostgresAdapter): void {
+  const updateJobs = adapter.updateJobs.bind(adapter)
+
+  adapter.updateJobs = (args) => {
+    const table = adapter.tableNameMap.get(toSnakeCase('payload-jobs'))
+
+    if (!table) {
+      return updateJobs(args)
+    }
+
+    return jobWrites.run(`"${table.replaceAll('"', '""')}"`, () => updateJobs(args))
+  }
+}
 
 function applyChanges(source: string, changes: Change[]): string {
   if (!changes.length) {
@@ -134,6 +154,16 @@ function rewriteQuery(query: unknown, args: unknown[]): { query: unknown; args: 
 
   const hasArgs = Array.isArray(args[0])
   const values = hasArgs ? args[0] : config && 'values' in config ? config.values : undefined
+
+  const jobsTable = jobWrites.getStore()
+  const lock = jobsTable && jobLockRe.exec(source)
+
+  if (lock && lock[1] === jobsTable) {
+    const [, table, id] = lock
+    const text = `update ${table} set "updated_at" = CURRENT_TIMESTAMP where "id" = ${id} returning "id"`
+
+    return { query: typeof query === 'string' ? text : { ...config, text }, args }
+  }
 
   if (!Array.isArray(values)) {
     const text = rewriteLikeEscape(source)
