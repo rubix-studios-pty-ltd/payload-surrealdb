@@ -20,7 +20,7 @@ The adapter supports Payload CMS v3 and v4, with SurrealDB v4 required for SQL c
 | Payload CMS | `^3.97.0` or `^4.0.0-beta.15`  |
 | SurrealDB   | v4, validated with `4.0.1`     |
 | Drizzle ORM | `0.45.2`                       |
-| Node.js     | `>=24.24.0 <25` or `>=26.15.0` |
+| Node.js     | `>=24.24.0 <25` or `>=26.15.1` |
 
 ## Installation
 
