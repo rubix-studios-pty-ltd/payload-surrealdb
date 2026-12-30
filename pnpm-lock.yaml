@@ -197,19 +197,19 @@ importers:
         version: 2.6.12
       '@payloadcms/db-postgres':
         specifier: ^3.97.0
-        version: 3.97.0(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(supports-color@7.2.0)
+        version: 3.97.0(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(supports-color@7.2.0)
       '@payloadcms/graphql':
         specifier: ^3.97.0
-        version: 3.97.0(graphql@17.1.0)(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(typescript@7.1.2)
+        version: 3.97.0(graphql@17.2.0)(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(typescript@7.1.2)
       '@payloadcms/plugin-nested-docs':
         specifier: ^3.97.0
-        version: 3.97.0(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))
+        version: 3.97.0(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))
       '@payloadcms/plugin-redirects':
         specifier: ^3.97.0
-        version: 3.97.0(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))
+        version: 3.97.0(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))
       '@payloadcms/plugin-search':
         specifier: ^3.97.0
-        version: 3.97.0(@types/react@19.3.4)(graphql@17.1.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
+        version: 3.97.0(@types/react@19.3.4)(graphql@17.2.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@semantic-release/changelog':
         specifier: ^8.0.0
         version: 8.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))
@@ -238,20 +238,20 @@ importers:
         specifier: 0.45.2
         version: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
       graphql:
-        specifier: ^17.1.0
-        version: 17.1.0
+        specifier: ^17.2.0
+        version: 17.2.0
       payload:
         specifier: ^3.97.0
-        version: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+        version: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       rimraf:
-        specifier: ^6.1.6
-        version: 6.1.6
+        specifier: ^6.1.7
+        version: 6.1.7
       semantic-release:
         specifier: ^26.0.3
         version: 26.0.3(supports-color@7.2.0)
       tsx:
-        specifier: 4.23.16
-        version: 4.23.16
+        specifier: 4.23.18
+        version: 4.23.18
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
@@ -1133,8 +1133,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@isaacs/nonrecursive-glob-match@1.1.10':
-    resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
+  '@isaacs/nonrecursive-glob-match@1.1.14':
+    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2585,8 +2585,8 @@ packages:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
 
-  glob@15.0.10:
-    resolution: {integrity: sha512-hl78sqljbrc9wePN2ymY7j+5MHz9cke4ts6N8mz319Iviiky46bDXhtP1mInQgxegnnF87aINzYCv+JKpPxA2Q==}
+  glob@15.0.19:
+    resolution: {integrity: sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==}
     engines: {node: 20 || >=22}
 
   got@14.6.6:
@@ -2614,8 +2614,8 @@ packages:
     peerDependencies:
       graphql: ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^14.0.0 || ^15.0.0 || ^16.0.0
 
-  graphql@17.1.0:
-    resolution: {integrity: sha512-JKCOa7rSQNrket/JFhuua86hljUO+IIpyUHfKxlKD6FEfbrLX8jc1FDrA0KPKI+s8OspBCF/5npYccAICHXPpQ==}
+  graphql@17.2.0:
+    resolution: {integrity: sha512-lK/IAo0D0XU7U9cdLRhPtcNT1YzqSf1F4sutsrZhYNDe/pro6sRWk3gWGX6bhximts3AVh7Td1sPoMNSr+w1/w==}
     engines: {node: ^22.0.0 || ^24.0.0 || >=26.0.0}
 
   has-flag@3.0.0:
@@ -2937,8 +2937,8 @@ packages:
     resolution: {integrity: sha512-e5ISH9xMYU0DzrT+jl8q2ze9D6eWBto+I8CNpe+VI+K2J/F/k3PdkdTdz4wvGVH4NTpo+NRYTVIuMQEMMcsLqg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  minimatch@11.0.22:
-    resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimatch@9.0.9:
@@ -3193,8 +3193,8 @@ packages:
   path-parse@1.0.7:
     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}
 
-  path-scurry@4.1.5:
-    resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@6.3.0:
@@ -3453,8 +3453,8 @@ packages:
     resolution: {integrity: sha512-cGk8IbWEAnaCpdAt1BHzJ3Ahz5ewDJa0KseTsE3qIRMJ3C698W8psM7byCeWVpd/Ha7FUYzuRVzXoKoM6nRUbA==}
     engines: {node: '>=20'}
 
-  rimraf@6.1.6:
-    resolution: {integrity: sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==}
+  rimraf@6.1.7:
+    resolution: {integrity: sha512-8teZyUZp1sTo/leSqn0t5ok9SxRS7Lxrdsu5J0fwu5jw4kOyzYV1LOAkO+CqmEuwvVxJPBwYsq2FCM3SiehO3w==}
     engines: {node: 20 || >=22}
     hasBin: true
 
@@ -3797,8 +3797,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  tsx@4.23.16:
-    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
+  tsx@4.23.18:
+    resolution: {integrity: sha512-nnoZb/d0N0Ix36f3lezKPIpiT2LGhUkEHuxApoHhHr4O6qujuljcjdTKmkqPFUAUABUn5pT0BArUZVPMKDK5Wg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -4608,7 +4608,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.10': {}
+  '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -4852,14 +4852,14 @@ snapshots:
     dependencies:
       '@octokit/openapi-types': 29.0.1
 
-  '@payloadcms/db-postgres@3.97.0(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(supports-color@7.2.0)':
+  '@payloadcms/db-postgres@3.97.0(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(supports-color@7.2.0)':
     dependencies:
-      '@payloadcms/drizzle': 3.97.0(@types/pg@8.20.0)(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(pg@8.20.0)
+      '@payloadcms/drizzle': 3.97.0(@types/pg@8.20.0)(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(pg@8.20.0)
       '@types/pg': 8.20.0
       console-table-printer: 2.12.1
       drizzle-kit: 0.31.7(supports-color@7.2.0)
       drizzle-orm: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       pg: 8.20.0
       prompts: 2.4.2
       to-snake-case: 1.0.0
@@ -4895,12 +4895,12 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/drizzle@3.97.0(@types/pg@8.20.0)(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(pg@8.20.0)':
+  '@payloadcms/drizzle@3.97.0(@types/pg@8.20.0)(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(pg@8.20.0)':
     dependencies:
       console-table-printer: 2.12.1
       dequal: 2.0.3
       drizzle-orm: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       prompts: 2.4.2
       to-snake-case: 1.0.0
       uuid: 13.0.2
@@ -4935,35 +4935,35 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@payloadcms/graphql@3.97.0(graphql@17.1.0)(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(typescript@7.1.2)':
+  '@payloadcms/graphql@3.97.0(graphql@17.2.0)(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      graphql: 17.1.0
-      graphql-scalars: 1.22.2(graphql@17.1.0)
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      graphql: 17.2.0
+      graphql-scalars: 1.22.2(graphql@17.2.0)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       pluralize: 8.0.0
       ts-essentials: 10.0.3(typescript@7.1.2)
       tsx: 4.23.15
     transitivePeerDependencies:
       - typescript
 
-  '@payloadcms/next@3.97.0(@types/react@19.3.4)(graphql@17.1.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)':
+  '@payloadcms/next@3.97.0(@types/react@19.3.4)(graphql@17.2.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@payloadcms/graphql': 3.97.0(graphql@17.1.0)(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(typescript@7.1.2)
+      '@payloadcms/graphql': 3.97.0(graphql@17.2.0)(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(typescript@7.1.2)
       '@payloadcms/translations': 3.97.0
-      '@payloadcms/ui': 3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
+      '@payloadcms/ui': 3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       busboy: 1.6.0
       dequal: 2.0.3
       file-type: 21.3.4(supports-color@7.2.0)
-      graphql: 17.1.0
-      graphql-http: 1.23.3(graphql@17.1.0)
+      graphql: 17.2.0
+      graphql-http: 1.23.3(graphql@17.2.0)
       graphql-playground-html: 1.6.30
       http-status: 2.1.0
       next: 16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       path-to-regexp: 6.3.0
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       qs-esm: 8.0.1
       sass: 1.77.4
       uuid: 13.0.2
@@ -4975,20 +4975,20 @@ snapshots:
       - supports-color
       - typescript
 
-  '@payloadcms/plugin-nested-docs@3.97.0(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))':
+  '@payloadcms/plugin-nested-docs@3.97.0(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))':
     dependencies:
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
 
-  '@payloadcms/plugin-redirects@3.97.0(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))':
+  '@payloadcms/plugin-redirects@3.97.0(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))':
     dependencies:
       '@payloadcms/translations': 3.97.0
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
 
-  '@payloadcms/plugin-search@3.97.0(@types/react@19.3.4)(graphql@17.1.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)':
+  '@payloadcms/plugin-search@3.97.0(@types/react@19.3.4)(graphql@17.2.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)':
     dependencies:
-      '@payloadcms/next': 3.97.0(@types/react@19.3.4)(graphql@17.1.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
-      '@payloadcms/ui': 3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      '@payloadcms/next': 3.97.0(@types/react@19.3.4)(graphql@17.2.0)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
+      '@payloadcms/ui': 3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -5003,7 +5003,7 @@ snapshots:
     dependencies:
       date-fns: 4.1.0
 
-  '@payloadcms/ui@3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)':
+  '@payloadcms/ui@3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)':
     dependencies:
       '@date-fns/tz': 1.2.0
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -5020,7 +5020,7 @@ snapshots:
       md5: 2.3.0
       next: 16.5.3(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       object-to-formdata: 4.5.1
-      payload: 3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2)
+      payload: 3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2)
       qs-esm: 8.0.1
       react: 19.3.1
       react-datepicker: 7.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -6091,10 +6091,10 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.10:
+  glob@15.0.19:
     dependencies:
-      minimatch: 11.0.22
-      path-scurry: 4.1.5
+      minimatch: 11.0.31
+      path-scurry: 4.1.8
 
   got@14.6.6:
     dependencies:
@@ -6115,20 +6115,20 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  graphql-http@1.23.3(graphql@17.1.0):
+  graphql-http@1.23.3(graphql@17.2.0):
     dependencies:
-      graphql: 17.1.0
+      graphql: 17.2.0
 
   graphql-playground-html@1.6.30:
     dependencies:
       xss: 1.0.17
 
-  graphql-scalars@1.22.2(graphql@17.1.0):
+  graphql-scalars@1.22.2(graphql@17.2.0):
     dependencies:
-      graphql: 17.1.0
+      graphql: 17.2.0
       tslib: 2.9.1
 
-  graphql@17.1.0: {}
+  graphql@17.2.0: {}
 
   has-flag@3.0.0: {}
 
@@ -6399,9 +6399,9 @@ snapshots:
 
   mimic-response@4.0.0: {}
 
-  minimatch@11.0.22:
+  minimatch@11.0.31:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.10
+      '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
 
   minimatch@9.0.9:
@@ -6570,13 +6570,13 @@ snapshots:
 
   path-parse@1.0.7: {}
 
-  path-scurry@4.1.5: {}
+  path-scurry@4.1.8: {}
 
   path-to-regexp@6.3.0: {}
 
   path-type@4.0.0: {}
 
-  payload@3.97.0(graphql@17.1.0)(supports-color@7.2.0)(typescript@7.1.2):
+  payload@3.97.0(graphql@17.2.0)(supports-color@7.2.0)(typescript@7.1.2):
     dependencies:
       '@next/env': 15.5.31
       '@payloadcms/translations': 3.97.0
@@ -6589,7 +6589,7 @@ snapshots:
       dataloader: 2.2.3
       file-type: 21.3.4(supports-color@7.2.0)
       get-tsconfig: 4.8.1
-      graphql: 17.1.0
+      graphql: 17.2.0
       http-status: 2.1.0
       image-dimensions: 2.5.1
       ipaddr.js: 2.2.0
@@ -6872,9 +6872,9 @@ snapshots:
     dependencies:
       lowercase-keys: 3.0.0
 
-  rimraf@6.1.6:
+  rimraf@6.1.7:
     dependencies:
-      glob: 15.0.10
+      glob: 15.0.19
       package-json-from-dist: 1.0.1
 
   safe-buffer@5.1.2: {}
@@ -7234,7 +7234,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  tsx@4.23.16:
+  tsx@4.23.18:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
